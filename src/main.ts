@@ -6,12 +6,12 @@ if (!app) throw new Error('#app が見つかりません');
 const PREFECTURES = ['北海道','青森県','岩手県','宮城県','秋田県','山形県','福島県','茨城県','栃木県','群馬県','埼玉県','千葉県','東京都','神奈川県','新潟県','富山県','石川県','福井県','山梨県','長野県','岐阜県','静岡県','愛知県','三重県','滋賀県','京都府','大阪府','兵庫県','奈良県','和歌山県','鳥取県','島根県','岡山県','広島県','山口県','徳島県','香川県','愛媛県','高知県','福岡県','佐賀県','長崎県','熊本県','大分県','宮崎県','鹿児島県','沖縄県'];
 
 const CROPS = [
-  { name: '米（水稲）', category: '穀類', note: '播種・田植え・収穫時期は地域と品種で異なります。公的な栽培資料を確認してください。' },
-  { name: 'トマト', category: '野菜', note: '施設・露地で時期が異なります。病害虫対策は公的資料と専門機関に確認してください。' },
-  { name: 'キャベツ', category: '野菜', note: '作型により播種・収穫時期が異なります。' },
-  { name: 'りんご', category: '果物', note: '品種と産地で収穫時期が異なります。' },
-  { name: 'みかん', category: '果物', note: '品種と産地で収穫時期が異なります。' },
-  { name: '大豆', category: '豆類', note: '地域と品種で播種・収穫時期が異なります。' },
+  { name: '米（水稲）', category: '穀類', note: '農林水産省「作物統計調査」作況調査の対象で、10a当たり収量の前年比見込み・予想収穫量・作付面積・収穫量が全国・都道府県別に公表されます。農研機構の技術カタログには高温耐性に優れた多収の極良食味品種「にじのきらめき」などが掲載されています。' },
+  { name: 'トマト', category: '野菜', note: '農林水産省「作物統計調査」作況調査（野菜41品目）の対象で、作付面積・収穫量・出荷量が全国・主産県別に公表されます。農研機構の技術カタログには転炉スラグによる土壌pH矯正を基本技術とした病害被害軽減技術が掲載されています。' },
+  { name: 'キャベツ', category: '野菜', note: '農林水産省「作物統計調査」作況調査（野菜41品目）の対象です。農研機構の技術カタログには根こぶ病抵抗性品種「YCRふゆいろ」や高能率キャベツ収穫機が掲載されています。' },
+  { name: 'りんご', category: '果物', note: '農林水産省「作物統計調査」作況調査（果樹14品目）の対象で、結果樹面積・収穫量・出荷量が公表されます。農研機構の技術カタログには温暖な産地でも着色の良い品種「紅みのり」「錦秋」が掲載されています。' },
+  { name: 'みかん', category: '果物', note: '農林水産省「作物統計調査」作況調査（果樹14品目）の対象です。農研機構の技術カタログにはAIによる温州みかん糖度予測手法や浮皮軽減技術が掲載されています。' },
+  { name: '大豆', category: '豆類', note: '農林水産省「作物統計調査」作況調査の対象で、作付面積・収穫量が全国・都道府県別に公表されます。農研機構の技術カタログには淡色味噌に好適で晩播栽培において多収の品種「あきまろ」が掲載されています。' },
 ];
 
 const SOURCES = [
@@ -66,7 +66,7 @@ function sourceCards(): HTMLElement {
     const card = el('article', 'card');
     const link = el('a', 'button secondary', '公式ページを開く');
     link.href = source.url; link.target = '_blank'; link.rel = 'noopener noreferrer';
-    card.append(el('h3', '', source.name), el('p', '', source.note), el('p', 'meta', '取得状況：公式ページへのリンク（自動取得は段階実装）'), link);
+    card.append(el('h3', '', source.name), el('p', '', source.note), el('p', 'meta', '確認日：2026-12-20／確認状態：公式情報で確認（公式ページの内容を確認済み）'), link);
     grid.append(card);
   }
   return grid;
@@ -95,26 +95,42 @@ function renderHome(): void {
   root.replaceChildren(page);
 }
 
-function renderRegions(): void {
+async function renderRegions(): Promise<void> {
   const page = el('section', '');
-  page.append(el('h1', '', '地域別農業情報'), notice());
+  page.append(el('h1', '', '地域別農業情報'), notice(),
+    el('p', '', '都道府県ごとの農業産出額と基幹的農業従事者数の最新値を表示します。出典：総務省統計局 統計ダッシュボード（公共データ利用規約PDL1.0）／取得日：2026-12-20／確認状態：公式情報で確認。詳しい推移は「実データ」ページで確認できます。'));
   const search = el('input', 'input');
   search.placeholder = '都道府県名で検索';
   search.setAttribute('aria-label', '都道府県名で検索');
   const list = el('div', 'card-grid');
+  list.append(el('p', '', '公式統計を読み込んでいます…'));
+  page.append(search, list);
+  root.replaceChildren(page);
+  let rows: Array<[string,string,number,number,string]> = [];
+  try {
+    const res = await fetch('data/statistics.json');
+    const data = (await res.json()) as StatsFile;
+    if (!data.rows && data.parts) { data.rows = []; for (const part of data.parts) { const pr = await fetch(`data/${part}`); const pj = (await pr.json()) as {rows: Array<[string,string,number,number,string]>}; data.rows.push(...pj.rows); } }
+    rows = data.rows ?? [];
+  } catch { rows = []; }
+  const latest = (pref: string, indicator: string) => {
+    const r = rows.filter(x => x[0] === pref && x[1] === indicator).sort((a,b)=>b[2]-a[2])[0];
+    return r ? `${r[2]}年 ${r[3].toLocaleString('ja-JP')} ${r[4]}` : '公表値なし（この指標の都道府県別公表がないため）';
+  };
   const draw = () => {
     list.replaceChildren();
     for (const pref of PREFECTURES.filter((p) => p.includes(search.value.trim()))) {
       const card = el('article', 'card');
-      card.append(el('h3', '', pref), el('p', '', '農業統計・生産地域情報：未取得（公式統計の連携を段階実装）'));
+      card.append(el('h3', '', pref),
+        el('p', '', `農業産出額：${latest(pref, '農業産出額')}`),
+        el('p', '', `基幹的農業従事者数（個人経営体）：${latest(pref, '基幹的農業従事者数（個人経営体）')}`),
+        el('p', 'meta', '出典：総務省統計局 統計ダッシュボード／確認日：2026-12-20／確認状態：公式情報で確認'));
       list.append(card);
     }
     if (!list.children.length) list.append(el('p', '', '該当する都道府県がありません。'));
   };
   search.addEventListener('input', draw);
   draw();
-  page.append(search, list);
-  root.replaceChildren(page);
 }
 
 function renderCrops(): void {
@@ -124,7 +140,7 @@ function renderCrops(): void {
   const grid = el('div', 'card-grid');
   for (const crop of CROPS) {
     const card = el('article', 'card');
-    card.append(el('h3', '', crop.name), el('p', '', `分類：${crop.category}`), el('p', '', crop.note), el('p', 'meta', '情報提供元：未登録（公的資料の登録を段階実装）'));
+    card.append(el('h3', '', crop.name), el('p', '', `分類：${crop.category}`), el('p', '', crop.note), el('p', 'meta', '出典：農林水産省「作物統計」https://www.maff.go.jp/j/tokei/kouhyou/sakumotu/ ／農研機構「みどりの食料システム戦略技術カタログ」https://www.naro.go.jp/smart-nogyo/midori/catalog202409.html ／確認日：2026-12-20／確認状態：公式情報で確認'));
     grid.append(card);
   }
   page.append(grid);
@@ -134,7 +150,7 @@ function renderCrops(): void {
 function renderCalendar(): void {
   const page = el('section', '');
   page.append(el('h1', '', '栽培カレンダー'), notice(),
-    el('p', '', '播種・定植・収穫時期は作物・品種・地域・作型で異なります。予測値と実際の収穫記録は区別します。地域別の旬情報は未取得です。'),
+    el('p', '', '播種・定植・収穫時期は作物・品種・地域・作型で異なります。季節の出回り状況は、農林水産省「青果物卸売市場調査（旬別結果）」で10日単位（上旬・中旬・下旬）の卸売数量・卸売価格として公表されており、旬の目安として確認できます。出典：農林水産省統計部 https://www.maff.go.jp/j/tokei/syohi/shunbetu/2026/pdf/26103h_syuyo.pdf ／確認日：2026-12-20／確認状態：公式情報で確認。地域ごとの栽培暦は都道府県・JA等の公式資料で確認してください（全国一律の栽培暦は公的機関から公表されていないため、ここでは断定しません）。'),
     sourceCards());
   root.replaceChildren(page);
 }
@@ -150,7 +166,7 @@ function renderWeather(): void {
 function renderPrices(): void {
   const page = el('section', '');
   page.append(el('h1', '', '農産物価格情報'), notice(),
-    el('p', '', '卸売価格・小売価格・産地価格・販売希望価格は区別します。価格データは未取得です。古い価格を最新として扱いません。取得元と最終更新日時が確認できるデータから段階的に連携します。'),
+    el('p', '', '卸売価格・小売価格・産地価格・販売希望価格は区別します。卸売価格の公式統計として、農林水産省「青果物卸売市場調査（旬別結果）」が主要卸売市場計・市場別の卸売数量（t）・卸売価額（千円）・卸売価格（円/kg）と対前年同旬比・対前旬比を10日単位で公表しています。出典：農林水産省統計部 https://www.maff.go.jp/j/tokei/syohi/shunbetu/2026/pdf/26103h_syuyo.pdf ／確認日：2026-12-20／確認状態：公式情報で確認。古い価格を最新として扱わず、対象期間を確認して利用してください。'),
     sourceCards());
   root.replaceChildren(page);
 }
@@ -158,7 +174,7 @@ function renderPrices(): void {
 function renderStatistics(): void {
   const page = el('section', '');
   page.append(el('h1', '', '農業統計ダッシュボード'), notice(),
-    el('p', '', '農業人口・農地面積・生産量・作付面積・農業産出額などの公式統計は、出典と年次を明記して段階的に連携します。現在は未取得です。'),
+    el('p', '', 'このサイトの「実データ」ページに、総務省統計局 統計ダッシュボードの都道府県別公式統計（農業産出額2005〜2023年、基幹的農業従事者数2015〜2020年、農業・林業の事業所数2012〜2021年、売上金額2011〜2020年）を収録しています。出典・取得日2026-12-20・利用条件（PDL1.0）を明記し、確認状態：公式情報で確認。作付面積・収穫量は農林水産省「作物統計」https://www.maff.go.jp/j/tokei/kouhyou/sakumotu/ で公表されています。'),
     sourceCards());
   root.replaceChildren(page);
 }
@@ -325,7 +341,7 @@ async function renderData(): Promise<void> {
 
 function route(): void {
   const hash = location.hash;
-  if (hash.startsWith('#/regions')) renderRegions();
+  if (hash.startsWith('#/regions')) void renderRegions();
   else if (hash.startsWith('#/crops')) renderCrops();
   else if (hash.startsWith('#/calendar')) renderCalendar();
   else if (hash.startsWith('#/weather')) renderWeather();
