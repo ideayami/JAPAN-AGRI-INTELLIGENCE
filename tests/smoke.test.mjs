@@ -30,3 +30,14 @@ test('前回比較・CSV・作物検索・地域並び替えがある', () => {
   assert.match(main, /並び順：耕地面積/);
   assert.match(main, /だいこん/);
 });
+test('追加指標46件と施設の追加表示・地図リンクがある', () => {
+  const read = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'));
+  const stats = read('../public/data/statistics.json');
+  assert.equal(stats.indicators.length, 46);
+  assert.equal(stats.total, 15798);
+  assert.match(main, /耕地面積比率/);
+  assert.match(main, /作付面積・収穫量/);
+  assert.match(main, /さらに100件表示/);
+  assert.match(main, /地図で見る/);
+  assert.match(main, /ねぎ/);
+});

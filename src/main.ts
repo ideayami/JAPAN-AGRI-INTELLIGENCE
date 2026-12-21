@@ -26,6 +26,8 @@ const CROPS = [
   { name: 'もも', category: '果物', note: '農林水産省「作物統計調査」作況調査（果樹）の対象で、結果樹面積・収穫量・出荷量が公表されます。' },
   { name: 'かき', category: '果物', note: '農林水産省「作物統計調査」作況調査（果樹）の対象で、結果樹面積・収穫量・出荷量が公表されます。' },
   { name: '茶', category: '工芸農作物', note: '農林水産省「作物統計調査」の対象で、栽培面積・収穫量などが公表されます。' },
+  { name: 'ねぎ', category: '野菜', note: '農林水産省「作物統計調査」作況調査（野菜41品目）の対象で、作付面積・収穫量・出荷量が全国・主産県別に公表されます。' },
+  { name: 'メロン', category: '野菜', note: '農林水産省「作物統計調査」作況調査（野菜41品目）の対象で、作付面積・収穫量・出荷量が全国・主産県別に公表されます。統計上の分類は野菜です。' },
 ];
 
 const SOURCES = [
@@ -97,7 +99,7 @@ function renderHome(): void {
     ['気象情報', '気象庁の公式発表へ', '#/weather'],
     ['農産物価格', '価格の種類と取得元の区別', '#/prices'],
     ['マッチング', '生産者と購入希望の登録（このブラウザ内）', '#/matching'],
-    ['実データ', '公式統計21指標・9,291件と施設1,302件。前回公表値との比較とCSV出力', '#/data'],
+    ['実データ', '公式統計46指標・15,798件と施設1,302件。前回公表値との比較とCSV出力', '#/data'],
     ['農業統計', '収録指標の概要と公式統計への案内', '#/statistics'],
   ];
   for (const [title, text, href] of cards) {
@@ -114,13 +116,13 @@ function renderHome(): void {
 async function renderRegions(): Promise<void> {
   const page = el('section', '');
   page.append(el('h1', '', '地域別農業情報'), notice(),
-    el('p', '', '都道府県ごとの農業産出額・基幹的農業従事者数・耕地面積・販売農家数・食料自給率の最新公表値を表示します（指標ごとに最新年が異なります）。並び替えもできます。出典：総務省統計局 統計ダッシュボード（公共データ利用規約PDL1.0）／取得日：2026-12-20／確認状態：公式情報で確認。詳しい推移は「実データ」ページで確認できます。'));
+    el('p', '', '都道府県ごとの農業産出額・基幹的農業従事者数・耕地面積・販売農家数・食料自給率の最新公表値を表示します（指標ごとに最新年が異なります）。並び替えもできます。出典：総務省統計局 統計ダッシュボード（公共データ利用規約PDL1.0）／取得日：2026-12-21／確認状態：公式情報で確認。詳しい推移は「実データ」ページで確認できます。'));
   const search = el('input', 'input');
   search.placeholder = '都道府県名で検索';
   search.setAttribute('aria-label', '都道府県名で検索');
   const sortSel = el('select', 'input');
   sortSel.setAttribute('aria-label', '並び順');
-  for (const [v, t] of ([['pref', '並び順：都道府県順'], ['農業産出額', '並び順：農業産出額の大きい順'], ['耕地面積', '並び順：耕地面積の大きい順'], ['食料自給率（カロリーベース）（年度）', '並び順：食料自給率の高い順']] as Array<[string, string]>)) {
+  for (const [v, t] of ([['pref', '並び順：都道府県順'], ['農業産出額', '並び順：農業産出額の大きい順'], ['耕地面積', '並び順：耕地面積の大きい順'], ['食料自給率（カロリーベース）（年度）', '並び順：食料自給率の高い順'], ['耕地面積比率（年度）', '並び順：耕地面積比率の高い順']] as Array<[string, string]>)) {
     const o = el('option', '', t); o.value = v; sortSel.append(o);
   }
   const list = el('div', 'card-grid');
@@ -154,7 +156,8 @@ async function renderRegions(): Promise<void> {
         el('p', '', `耕地面積：${latest(pref, '耕地面積')}`),
         el('p', '', `農家数（販売農家）：${latest(pref, '農家数（販売農家）')}`),
         el('p', '', `食料自給率（カロリーベース）：${latest(pref, '食料自給率（カロリーベース）（年度）')}`),
-        el('p', 'meta', '出典：総務省統計局 統計ダッシュボード／取得日：2026-12-20／確認状態：公式情報で確認。指標ごとに最新公表年が異なります。'));
+        el('p', '', `耕地面積比率：${latest(pref, '耕地面積比率（年度）')}`),
+        el('p', 'meta', '出典：総務省統計局 統計ダッシュボード／取得日：2026-12-21／確認状態：公式情報で確認。指標ごとに最新公表年が異なります。'));
       list.append(card);
     }
     if (!list.children.length) list.append(el('p', '', '該当する都道府県がありません。'));
@@ -222,7 +225,7 @@ function renderPrices(): void {
 function renderStatistics(): void {
   const page = el('section', '');
   page.append(el('h1', '', '農業統計ダッシュボード'), notice(),
-    el('p', '', 'このサイトの「実データ」ページに、総務省統計局 統計ダッシュボードの公式統計21指標・9,291件を収録しています。農業産出額、基幹的農業従事者数、農家数・販売農家数・専業農家数、耕地面積（田・畑別）と耕地放棄面積、国内生産量（米）、農産物直売所の事業体数と年間販売金額、食料自給率（カロリーベース）、就業者数、農家総所得・農業所得、消費者物価指数（食料）前年比などです。追加指標は2000年以降（年度表記の指標は年度、全国値を含む）を収録しています。出典・取得日2026-12-20・利用条件（PDL1.0）を明記し、確認状態：公式情報で確認。施設データはWikidata（CC0）の農場・農業協同組合・ワイナリー・道の駅1,302件です。作付面積・収穫量は農林水産省「作物統計」https://www.maff.go.jp/j/tokei/kouhyou/sakumotu/ で公表されています。'),
+    el('p', '', 'このサイトの「実データ」ページに、総務省統計局 統計ダッシュボードの公式統計46指標・15,798件を収録しています。農業産出額・土地生産性、基幹的農業従事者数・農業就業人口、農家数（販売・専業・兼業・自給的）、耕地面積（田・畑別）・耕地面積比率・耕地放棄面積、作付面積・収穫量（水稲・大豆・トマト・キャベツ・たまねぎ・みかん・りんご・茶、全国値）、国内生産量（米）、6次産業（農産物直売所・農産加工）の事業体数と年間販売金額、食料自給率（カロリーベース・米・野菜・果実）、就業者数・従業者数・純付加価値額、農家総所得・農業所得、消費者物価指数（食料）前年比などです。追加指標は2000年以降（年度表記の指標は年度、全国値を含む）を収録しています。出典・取得日2026-12-21・利用条件（PDL1.0）を明記し、確認状態：公式情報で確認。施設データはWikidata（CC0）の農場・農業協同組合・ワイナリー・道の駅1,302件です。作付面積・収穫量は農林水産省「作物統計」https://www.maff.go.jp/j/tokei/kouhyou/sakumotu/ で公表されています。'),
     sourceCards());
   root.replaceChildren(page);
 }
@@ -401,32 +404,38 @@ async function renderData(): Promise<void> {
     const facItems = data.items ?? [];
     const cats = [...new Set(facItems.map(i => i.category))].sort();
     const catSel = el('select','input');
-    const all = el('option','','すべての分類'); all.value=''; catSel.append(all);
-    for (const c of cats) { const o = el('option','',c); o.value=c; catSel.append(o); }
+    const all = el('option','',`すべての分類（${facItems.length.toLocaleString('ja-JP')}件）`); all.value=''; catSel.append(all);
+    for (const c of cats) { const n = facItems.filter(i => i.category === c).length; const o = el('option','',`${c}（${n.toLocaleString('ja-JP')}件）`); o.value=c; catSel.append(o); }
     const search = el('input','input'); search.placeholder='名称・住所で検索';
     const list = el('div','card-grid');
     const count = el('p','meta','');
+    const moreBtn = el('button', 'button secondary', 'さらに100件表示');
+    moreBtn.type = 'button';
+    let shown = 100;
     const draw = () => {
       const q = search.value.trim();
       const items = facItems.filter(i => (!catSel.value || i.category===catSel.value) && (!q || i.name.includes(q) || i.address.includes(q)));
-      count.textContent = `${items.length.toLocaleString('ja-JP')}件が該当（全${facItems.length.toLocaleString('ja-JP')}件、先頭100件を表示）`;
-      list.replaceChildren(...items.slice(0,100).map(i => {
+      count.textContent = `${items.length.toLocaleString('ja-JP')}件が該当（全${facItems.length.toLocaleString('ja-JP')}件、${Math.min(shown, items.length).toLocaleString('ja-JP')}件を表示）`;
+      moreBtn.style.display = items.length > shown ? '' : 'none';
+      list.replaceChildren(...items.slice(0,shown).map(i => {
         const card = el('article','card');
         card.append(el('h3','',i.name), el('p','',`分類：${i.category}`),
           el('p','',`住所：${i.address || '未確認'}`),
           el('p','meta',`位置：${i.lat.toFixed(5)}, ${i.lon.toFixed(5)}`));
+        const map = el('a','button secondary','地図で見る'); map.href=`https://www.openstreetmap.org/?mlat=${i.lat}&mlon=${i.lon}#map=15/${i.lat}/${i.lon}`; map.target='_blank'; map.rel='noopener noreferrer'; card.append(map);
         if (i.website) { const a = el('a','button secondary','公式サイト'); a.href=i.website; a.target='_blank'; a.rel='noopener noreferrer'; card.append(a); }
         return card;
       }));
       if (!items.length) list.append(el('p','','該当するデータがありません。'));
     };
-    catSel.addEventListener('change', draw);
-    search.addEventListener('input', draw);
+    catSel.addEventListener('change', () => { shown = 100; draw(); });
+    search.addEventListener('input', () => { shown = 100; draw(); });
+    moreBtn.addEventListener('click', () => { shown += 100; draw(); });
     draw();
     const src = el('a','button secondary','出典を開く'); src.href=data.sourceUrl; src.target='_blank'; src.rel='noopener noreferrer';
     facBox.replaceChildren(
       el('p','meta',`出典：${data.source}／取得日：${data.retrievedAt}／利用条件：${data.license}`),
-      el('p','meta', data.note), catSel, search, count, list, src);
+      el('p','meta', data.note), catSel, search, count, list, moreBtn, src);
   } catch {
     facBox.replaceChildren(el('p','','施設データは未取得です。'));
   }
