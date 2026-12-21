@@ -12,6 +12,20 @@ const CROPS = [
   { name: 'りんご', category: '果物', note: '農林水産省「作物統計調査」作況調査（果樹14品目）の対象で、結果樹面積・収穫量・出荷量が公表されます。農研機構の技術カタログには温暖な産地でも着色の良い品種「紅みのり」「錦秋」が掲載されています。' },
   { name: 'みかん', category: '果物', note: '農林水産省「作物統計調査」作況調査（果樹14品目）の対象です。農研機構の技術カタログにはAIによる温州みかん糖度予測手法や浮皮軽減技術が掲載されています。' },
   { name: '大豆', category: '豆類', note: '農林水産省「作物統計調査」作況調査の対象で、作付面積・収穫量が全国・都道府県別に公表されます。農研機構の技術カタログには淡色味噌に好適で晩播栽培において多収の品種「あきまろ」が掲載されています。' },
+  { name: 'だいこん', category: '野菜', note: '農林水産省「作物統計調査」作況調査（野菜41品目）の対象で、作付面積・収穫量・出荷量が全国・主産県別に公表されます。' },
+  { name: 'たまねぎ', category: '野菜', note: '農林水産省「作物統計調査」作況調査（野菜41品目）の対象で、作付面積・収穫量・出荷量が全国・主産県別に公表されます。' },
+  { name: 'にんじん', category: '野菜', note: '農林水産省「作物統計調査」作況調査（野菜41品目）の対象で、作付面積・収穫量・出荷量が全国・主産県別に公表されます。' },
+  { name: 'きゅうり', category: '野菜', note: '農林水産省「作物統計調査」作況調査（野菜41品目）の対象で、作付面積・収穫量・出荷量が全国・主産県別に公表されます。' },
+  { name: 'なす', category: '野菜', note: '農林水産省「作物統計調査」作況調査（野菜41品目）の対象で、作付面積・収穫量・出荷量が全国・主産県別に公表されます。' },
+  { name: 'はくさい', category: '野菜', note: '農林水産省「作物統計調査」作況調査（野菜41品目）の対象で、作付面積・収穫量・出荷量が全国・主産県別に公表されます。' },
+  { name: 'ばれいしょ（じゃがいも）', category: '野菜', note: '農林水産省「作物統計調査」作況調査（野菜41品目）の対象で、作付面積・収穫量・出荷量が全国・主産県別に公表されます。' },
+  { name: 'いちご', category: '野菜', note: '農林水産省「作物統計調査」作況調査（野菜41品目）の対象で、作付面積・収穫量・出荷量が全国・主産県別に公表されます。統計上の分類は野菜です。' },
+  { name: 'ブロッコリー', category: '野菜', note: '農林水産省「作物統計調査」作況調査（野菜41品目）の対象で、作付面積・収穫量・出荷量が全国・主産県別に公表されます。' },
+  { name: 'レタス', category: '野菜', note: '農林水産省「作物統計調査」作況調査（野菜41品目）の対象で、作付面積・収穫量・出荷量が全国・主産県別に公表されます。' },
+  { name: 'ぶどう', category: '果物', note: '農林水産省「作物統計調査」作況調査（果樹）の対象で、結果樹面積・収穫量・出荷量が公表されます。' },
+  { name: 'もも', category: '果物', note: '農林水産省「作物統計調査」作況調査（果樹）の対象で、結果樹面積・収穫量・出荷量が公表されます。' },
+  { name: 'かき', category: '果物', note: '農林水産省「作物統計調査」作況調査（果樹）の対象で、結果樹面積・収穫量・出荷量が公表されます。' },
+  { name: '茶', category: '工芸農作物', note: '農林水産省「作物統計調査」の対象で、栽培面積・収穫量などが公表されます。' },
 ];
 
 const SOURCES = [
@@ -83,6 +97,8 @@ function renderHome(): void {
     ['気象情報', '気象庁の公式発表へ', '#/weather'],
     ['農産物価格', '価格の種類と取得元の区別', '#/prices'],
     ['マッチング', '生産者と購入希望の登録（このブラウザ内）', '#/matching'],
+    ['実データ', '公式統計21指標・9,291件と施設1,302件。前回公表値との比較とCSV出力', '#/data'],
+    ['農業統計', '収録指標の概要と公式統計への案内', '#/statistics'],
   ];
   for (const [title, text, href] of cards) {
     const card = el('article', 'card');
@@ -98,13 +114,18 @@ function renderHome(): void {
 async function renderRegions(): Promise<void> {
   const page = el('section', '');
   page.append(el('h1', '', '地域別農業情報'), notice(),
-    el('p', '', '都道府県ごとの農業産出額と基幹的農業従事者数の最新値を表示します。出典：総務省統計局 統計ダッシュボード（公共データ利用規約PDL1.0）／取得日：2026-12-20／確認状態：公式情報で確認。詳しい推移は「実データ」ページで確認できます。'));
+    el('p', '', '都道府県ごとの農業産出額・基幹的農業従事者数・耕地面積・販売農家数・食料自給率の最新公表値を表示します（指標ごとに最新年が異なります）。並び替えもできます。出典：総務省統計局 統計ダッシュボード（公共データ利用規約PDL1.0）／取得日：2026-12-20／確認状態：公式情報で確認。詳しい推移は「実データ」ページで確認できます。'));
   const search = el('input', 'input');
   search.placeholder = '都道府県名で検索';
   search.setAttribute('aria-label', '都道府県名で検索');
+  const sortSel = el('select', 'input');
+  sortSel.setAttribute('aria-label', '並び順');
+  for (const [v, t] of ([['pref', '並び順：都道府県順'], ['農業産出額', '並び順：農業産出額の大きい順'], ['耕地面積', '並び順：耕地面積の大きい順'], ['食料自給率（カロリーベース）（年度）', '並び順：食料自給率の高い順']] as Array<[string, string]>)) {
+    const o = el('option', '', t); o.value = v; sortSel.append(o);
+  }
   const list = el('div', 'card-grid');
   list.append(el('p', '', '公式統計を読み込んでいます…'));
-  page.append(search, list);
+  page.append(search, sortSel, list);
   root.replaceChildren(page);
   let rows: Array<[string,string,number,number,string]> = [];
   try {
@@ -113,37 +134,64 @@ async function renderRegions(): Promise<void> {
     if (!data.rows && data.parts) { data.rows = []; for (const part of data.parts) { const pr = await fetch(`data/${part}`); const pj = (await pr.json()) as {rows: Array<[string,string,number,number,string]>}; data.rows.push(...pj.rows); } }
     rows = data.rows ?? [];
   } catch { rows = []; }
+  const latestRow = (pref: string, indicator: string) =>
+    rows.filter(x => x[0] === pref && x[1] === indicator).sort((a,b)=>b[2]-a[2])[0];
   const latest = (pref: string, indicator: string) => {
-    const r = rows.filter(x => x[0] === pref && x[1] === indicator).sort((a,b)=>b[2]-a[2])[0];
+    const r = latestRow(pref, indicator);
     return r ? `${r[2]}年 ${r[3].toLocaleString('ja-JP')} ${r[4]}` : '公表値なし（この指標の都道府県別公表がないため）';
   };
   const draw = () => {
     list.replaceChildren();
-    for (const pref of PREFECTURES.filter((p) => p.includes(search.value.trim()))) {
+    let prefs = PREFECTURES.filter((p) => p.includes(search.value.trim()));
+    if (sortSel.value !== 'pref') {
+      prefs = [...prefs].sort((a, b) => (latestRow(b, sortSel.value)?.[3] ?? -Infinity) - (latestRow(a, sortSel.value)?.[3] ?? -Infinity));
+    }
+    for (const pref of prefs) {
       const card = el('article', 'card');
       card.append(el('h3', '', pref),
         el('p', '', `農業産出額：${latest(pref, '農業産出額')}`),
         el('p', '', `基幹的農業従事者数（個人経営体）：${latest(pref, '基幹的農業従事者数（個人経営体）')}`),
-        el('p', 'meta', '出典：総務省統計局 統計ダッシュボード／確認日：2026-12-20／確認状態：公式情報で確認'));
+        el('p', '', `耕地面積：${latest(pref, '耕地面積')}`),
+        el('p', '', `農家数（販売農家）：${latest(pref, '農家数（販売農家）')}`),
+        el('p', '', `食料自給率（カロリーベース）：${latest(pref, '食料自給率（カロリーベース）（年度）')}`),
+        el('p', 'meta', '出典：総務省統計局 統計ダッシュボード／取得日：2026-12-20／確認状態：公式情報で確認。指標ごとに最新公表年が異なります。'));
       list.append(card);
     }
     if (!list.children.length) list.append(el('p', '', '該当する都道府県がありません。'));
   };
   search.addEventListener('input', draw);
+  sortSel.addEventListener('change', draw);
   draw();
 }
 
 function renderCrops(): void {
   const page = el('section', '');
   page.append(el('h1', '', '作物データベース'), notice(),
-    el('p', '', '栽培条件は地域・品種・栽培方法によって異なります。農薬の使用方法や病害虫の診断は、登録情報や公的資料、専門機関に確認してください。'));
+    el('p', '', '栽培条件は地域・品種・栽培方法によって異なります。農薬の使用方法や病害虫の診断は、登録情報や公的資料、専門機関に確認してください。収穫量・価格・収益は断定しません。'));
+  const search = el('input', 'input');
+  search.placeholder = '作物名で検索（例：トマト）';
+  search.setAttribute('aria-label', '作物名で検索');
+  const catSel = el('select', 'input');
+  catSel.setAttribute('aria-label', '分類で絞り込み');
+  const all = el('option', '', 'すべての分類'); all.value = ''; catSel.append(all);
+  for (const c of [...new Set(CROPS.map((x) => x.category))]) { const o = el('option', '', c); o.value = c; catSel.append(o); }
+  const count = el('p', 'meta', '');
   const grid = el('div', 'card-grid');
-  for (const crop of CROPS) {
-    const card = el('article', 'card');
-    card.append(el('h3', '', crop.name), el('p', '', `分類：${crop.category}`), el('p', '', crop.note), el('p', 'meta', '出典：農林水産省「作物統計」https://www.maff.go.jp/j/tokei/kouhyou/sakumotu/ ／農研機構「みどりの食料システム戦略技術カタログ」https://www.naro.go.jp/smart-nogyo/midori/catalog202409.html ／確認日：2026-12-20／確認状態：公式情報で確認'));
-    grid.append(card);
-  }
-  page.append(grid);
+  const draw = () => {
+    const q = search.value.trim();
+    const items = CROPS.filter((x) => (!catSel.value || x.category === catSel.value) && (!q || x.name.includes(q) || x.note.includes(q)));
+    count.textContent = `${items.length}件を表示（全${CROPS.length}件）`;
+    grid.replaceChildren(...items.map((crop) => {
+      const card = el('article', 'card');
+      card.append(el('h3', '', crop.name), el('p', '', `分類：${crop.category}`), el('p', '', crop.note), el('p', 'meta', '出典：農林水産省「作物統計」https://www.maff.go.jp/j/tokei/kouhyou/sakumotu/ ／農林水産省告示（作物統計調査の対象作物）https://www.maff.go.jp/j/kokuji_tuti/kokuji/k0000898.html ／農研機構「みどりの食料システム戦略技術カタログ」https://www.naro.go.jp/smart-nogyo/midori/catalog202409.html ／確認日：2026-12-21／確認状態：公式情報で確認'));
+      return card;
+    }));
+    if (!items.length) grid.append(el('p', '', '該当する作物がありません。'));
+  };
+  search.addEventListener('input', draw);
+  catSel.addEventListener('change', draw);
+  draw();
+  page.append(search, catSel, count, grid);
   root.replaceChildren(page);
 }
 
@@ -273,21 +321,66 @@ async function renderData(): Promise<void> {
       const years = [...new Set(statsRows.filter(r => r[1] === indSel.value).map(r => r[2]))].sort((a,b)=>b-a);
       yearSel.replaceChildren(...years.map(y => { const o = el('option','',`${y}年`); o.value = String(y); return o; }));
     };
+    const prevRow = (region: string, indicator: string, year: number) =>
+      statsRows.filter(r => r[0] === region && r[1] === indicator && r[2] < year).sort((a,b)=>b[2]-a[2])[0];
+    let currentRows: Array<[string,string,number,number,string]> = [];
     const draw = () => {
       const q = search.value.trim();
       const rows = statsRows.filter(r => r[1] === indSel.value && r[2] === Number(yearSel.value) && (!q || r[0].includes(q)))
         .sort((a,b)=>b[3]-a[3]);
+      currentRows = rows;
+      const unit = rows[0]?.[4] ?? '';
+      const prefRows = rows.filter(r => r[0] !== '全国');
+      const national = rows.find(r => r[0] === '全国');
+      const fmt = (n: number) => n.toLocaleString('ja-JP', { maximumFractionDigits: 2 });
+      const summary = rows.length
+        ? `${indSel.value}（${yearSel.value}年）：${rows.length}件を表示（全${statsRows.length.toLocaleString('ja-JP')}件）`
+          + (national ? `／全国 ${fmt(national[3])} ${unit}` : '／全国値の公表なし')
+          + (prefRows.length ? `／都道府県の最大 ${prefRows[0]![0]} ${fmt(prefRows[0]![3])} ${unit}、最小 ${prefRows[prefRows.length-1]![0]} ${fmt(prefRows[prefRows.length-1]![3])} ${unit}、平均 ${fmt(prefRows.reduce((a,r)=>a+r[3],0)/prefRows.length)} ${unit}` : '')
+          + '。前回比較は同じ地域・指標の直前の公表値との比較で、公表間隔は指標により異なります（毎年公表でない指標は前年比較ではありません）。'
+        : '該当するデータがありません。';
       const table = el('table', 'data-table');
       const head = el('tr','');
-      for (const h of ['順位','都道府県','指標','年','値']) head.append(el('th','',h));
+      for (const h of ['順位','都道府県','指標','年','値','前回公表値','差','増減率']) head.append(el('th','',h));
       table.append(head);
       rows.forEach((r, idx) => {
+        const prev = prevRow(r[0], r[1], r[2]);
+        const diff = prev ? r[3] - prev[3] : null;
+        const rate = prev && prev[3] !== 0 ? (diff! / Math.abs(prev[3])) * 100 : null;
         const tr = el('tr','');
-        tr.append(el('td','',String(idx+1)), el('td','',r[0]), el('td','',r[1]), el('td','',String(r[2])), el('td','',`${r[3].toLocaleString('ja-JP')} ${r[4]}`));
+        tr.append(el('td','',String(idx+1)), el('td','',r[0]), el('td','',r[1]), el('td','',String(r[2])),
+          el('td','',`${fmt(r[3])} ${r[4]}`),
+          el('td','',prev ? `${prev[2]}年 ${fmt(prev[3])} ${prev[4]}` : '—'),
+          el('td','',diff === null ? '—' : `${diff > 0 ? '+' : ''}${fmt(diff)} ${r[4]}`),
+          el('td','',rate === null ? '—' : `${rate > 0 ? '+' : ''}${rate.toFixed(1)}%`));
         table.append(tr);
       });
-      tableBox.replaceChildren(el('p','meta',`${rows.length}件を表示（全${statsRows.length.toLocaleString('ja-JP')}件）`), table);
+      const wrap = el('div', 'table-wrap');
+      wrap.append(table);
+      tableBox.replaceChildren(el('p','meta',summary), wrap);
     };
+    const csvBtn = el('button', 'button secondary', '表示中データをCSVでダウンロード（出典付き）');
+    csvBtn.type = 'button';
+    csvBtn.addEventListener('click', () => {
+      const esc = (v: string | number) => `"${String(v).replaceAll('"', '""')}"`;
+      const lines = [
+        `# 出典：${data.source}（${data.sourceUrl}）／取得日：${data.retrievedAt}／利用条件：${data.license}`,
+        '# 前回公表値は同じ地域・指標の直前の公表値です。公表間隔は指標により異なります。',
+        ['都道府県','指標','年','値','単位','前回年','前回値','差','増減率(%)'].map(esc).join(','),
+        ...currentRows.map(r => {
+          const prev = prevRow(r[0], r[1], r[2]);
+          const diff = prev ? r[3] - prev[3] : '';
+          const rate = prev && prev[3] !== 0 ? (((r[3]-prev[3]) / Math.abs(prev[3])) * 100).toFixed(2) : '';
+          return [r[0], r[1], r[2], r[3], r[4], prev?.[2] ?? '', prev?.[3] ?? '', diff, rate].map(esc).join(',');
+        }),
+      ];
+      const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `agri-statistics-${yearSel.value}.csv`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
     indSel.addEventListener('change', () => { drawYears(); draw(); });
     yearSel.addEventListener('change', draw);
     search.addEventListener('input', draw);
@@ -295,7 +388,7 @@ async function renderData(): Promise<void> {
     const src = el('a','button secondary','出典を開く'); src.href = data.sourceUrl; src.target='_blank'; src.rel='noopener noreferrer';
     statsBox.replaceChildren(
       el('p','meta',`出典：${data.source}／取得日：${data.retrievedAt}／利用条件：${data.license}`),
-      el('p','meta', data.note), indSel, yearSel, search, tableBox, src);
+      el('p','meta', data.note), indSel, yearSel, search, csvBtn, tableBox, src);
   } catch {
     statsBox.replaceChildren(el('p','','公式統計データは未取得です。'));
   }

@@ -23,3 +23,10 @@ test('実データ件数が一致する', () => {
   const items = fac.parts.reduce((n, p) => n + read(`../public/data/${p}`).items.length, 0);
   assert.equal(items, fac.total);
 });
+test('前回比較・CSV・作物検索・地域並び替えがある', () => {
+  assert.match(main, /前回公表値/);
+  assert.match(main, /CSVでダウンロード/);
+  assert.match(main, /作物名で検索/);
+  assert.match(main, /並び順：耕地面積/);
+  assert.match(main, /だいこん/);
+});
