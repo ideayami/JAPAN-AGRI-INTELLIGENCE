@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "日本全国の農業情報プラットフォーム：公式統計46指標・施設データ・作物・地域別農業・価格の区別",
+  "description": "日本全国の農業情報プラットフォーム：公式統計61指標・施設データ・作物・地域別農業・価格の区別",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",

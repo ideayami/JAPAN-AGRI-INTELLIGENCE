@@ -28,6 +28,12 @@ const CROPS = [
   { name: '茶', category: '工芸農作物', note: '農林水産省「作物統計調査」の対象で、栽培面積・収穫量などが公表されます。' },
   { name: 'ねぎ', category: '野菜', note: '農林水産省「作物統計調査」作況調査（野菜41品目）の対象で、作付面積・収穫量・出荷量が全国・主産県別に公表されます。' },
   { name: 'メロン', category: '野菜', note: '農林水産省「作物統計調査」作況調査（野菜41品目）の対象で、作付面積・収穫量・出荷量が全国・主産県別に公表されます。統計上の分類は野菜です。' },
+  { name: 'ほうれんそう', category: '野菜', note: '農林水産省「作物統計調査」作況調査（野菜41品目）の対象で、指定野菜14品目のひとつです。作付面積・収穫量・出荷量が全国・主産県別に公表されます。' },
+  { name: 'ピーマン', category: '野菜', note: '農林水産省「作物統計調査」作況調査（野菜41品目）の対象で、指定野菜14品目のひとつです。本調査ではピーマンにししとうを含めて調査しています。作付面積・収穫量・出荷量が全国・主産県別に公表されます。' },
+  { name: 'さといも', category: '野菜', note: '農林水産省「作物統計調査」作況調査（野菜41品目）の対象で、指定野菜14品目のひとつです。作付面積・収穫量・出荷量が全国・主産県別に公表されます。' },
+  { name: 'かぼちゃ', category: '野菜', note: '農林水産省「作物統計調査」作況調査（野菜41品目）の対象で、指定野菜に準ずる野菜です。作付面積・収穫量・出荷量が全国・主産県別に公表されます。' },
+  { name: 'すいか', category: '野菜', note: '農林水産省「作物統計調査」作況調査（野菜41品目）の対象で、果実的野菜に分類されます。作付面積・収穫量・出荷量が全国・主産県別に公表されます。統計上の分類は野菜です。' },
+  { name: 'えだまめ', category: '野菜', note: '農林水産省「作物統計調査」作況調査（野菜41品目）の対象で、指定野菜に準ずる野菜です。作付面積・収穫量・出荷量が全国・主産県別に公表されます。' },
 ];
 
 const SOURCES = [
@@ -57,6 +63,7 @@ app.innerHTML = `
         <a href="#/prices">農産物価格</a>
         <a href="#/statistics">農業統計</a>
         <a href="#/matching">マッチング</a>
+        <a href="#/support">補助・支援制度</a>
         <a href="#/data">実データ</a>
         <a href="#/sources">データソース</a>
         <a href="#/about">運用方針</a>
@@ -99,7 +106,8 @@ function renderHome(): void {
     ['気象情報', '気象庁の公式発表へ', '#/weather'],
     ['農産物価格', '価格の種類と取得元の区別', '#/prices'],
     ['マッチング', '生産者と購入希望の登録（このブラウザ内）', '#/matching'],
-    ['実データ', '公式統計46指標・15,798件と施設1,302件。前回公表値との比較とCSV出力', '#/data'],
+    ['補助・支援制度', '補助金・融資・就農支援の公式検索先', '#/support'],
+    ['実データ', '公式統計61指標・16,751件と施設1,302件。前回公表値との比較とCSV出力', '#/data'],
     ['農業統計', '収録指標の概要と公式統計への案内', '#/statistics'],
   ];
   for (const [title, text, href] of cards) {
@@ -116,7 +124,7 @@ function renderHome(): void {
 async function renderRegions(): Promise<void> {
   const page = el('section', '');
   page.append(el('h1', '', '地域別農業情報'), notice(),
-    el('p', '', '都道府県ごとの農業産出額・基幹的農業従事者数・耕地面積・販売農家数・食料自給率の最新公表値を表示します（指標ごとに最新年が異なります）。並び替えもできます。出典：総務省統計局 統計ダッシュボード（公共データ利用規約PDL1.0）／取得日：2026-12-21／確認状態：公式情報で確認。詳しい推移は「実データ」ページで確認できます。'));
+    el('p', '', '都道府県ごとの農業産出額・基幹的農業従事者数・耕地面積・販売農家数・食料自給率の最新公表値を表示します（指標ごとに最新年が異なります）。並び替えもできます。出典：総務省統計局 統計ダッシュボード（公共データ利用規約PDL1.0）／取得日：2026-12-22／確認状態：公式情報で確認。詳しい推移は「実データ」ページで確認できます。'));
   const search = el('input', 'input');
   search.placeholder = '都道府県名で検索';
   search.setAttribute('aria-label', '都道府県名で検索');
@@ -157,7 +165,7 @@ async function renderRegions(): Promise<void> {
         el('p', '', `農家数（販売農家）：${latest(pref, '農家数（販売農家）')}`),
         el('p', '', `食料自給率（カロリーベース）：${latest(pref, '食料自給率（カロリーベース）（年度）')}`),
         el('p', '', `耕地面積比率：${latest(pref, '耕地面積比率（年度）')}`),
-        el('p', 'meta', '出典：総務省統計局 統計ダッシュボード／取得日：2026-12-21／確認状態：公式情報で確認。指標ごとに最新公表年が異なります。'));
+        el('p', 'meta', '出典：総務省統計局 統計ダッシュボード／取得日：2026-12-22／確認状態：公式情報で確認。指標ごとに最新公表年が異なります。'));
       list.append(card);
     }
     if (!list.children.length) list.append(el('p', '', '該当する都道府県がありません。'));
@@ -186,7 +194,7 @@ function renderCrops(): void {
     count.textContent = `${items.length}件を表示（全${CROPS.length}件）`;
     grid.replaceChildren(...items.map((crop) => {
       const card = el('article', 'card');
-      card.append(el('h3', '', crop.name), el('p', '', `分類：${crop.category}`), el('p', '', crop.note), el('p', 'meta', '出典：農林水産省「作物統計」https://www.maff.go.jp/j/tokei/kouhyou/sakumotu/ ／農林水産省告示（作物統計調査の対象作物）https://www.maff.go.jp/j/kokuji_tuti/kokuji/k0000898.html ／農研機構「みどりの食料システム戦略技術カタログ」https://www.naro.go.jp/smart-nogyo/midori/catalog202409.html ／確認日：2026-12-21／確認状態：公式情報で確認'));
+      card.append(el('h3', '', crop.name), el('p', '', `分類：${crop.category}`), el('p', '', crop.note), el('p', 'meta', '出典：農林水産省「作物統計」https://www.maff.go.jp/j/tokei/kouhyou/sakumotu/ ／農林水産省「作況調査（野菜）の概要」https://www.maff.go.jp/j/tokei/kouhyou/sakumotu/sakkyou_yasai/gaiyou/index.html ／農林水産省告示（作物統計調査の対象作物）https://www.maff.go.jp/j/kokuji_tuti/kokuji/k0000898.html ／農研機構「みどりの食料システム戦略技術カタログ」https://www.naro.go.jp/smart-nogyo/midori/catalog202409.html ／確認日：2026-12-22／確認状態：公式情報で確認'));
       return card;
     }));
     if (!items.length) grid.append(el('p', '', '該当する作物がありません。'));
@@ -225,7 +233,7 @@ function renderPrices(): void {
 function renderStatistics(): void {
   const page = el('section', '');
   page.append(el('h1', '', '農業統計ダッシュボード'), notice(),
-    el('p', '', 'このサイトの「実データ」ページに、総務省統計局 統計ダッシュボードの公式統計46指標・15,798件を収録しています。農業産出額・土地生産性、基幹的農業従事者数・農業就業人口、農家数（販売・専業・兼業・自給的）、耕地面積（田・畑別）・耕地面積比率・耕地放棄面積、作付面積・収穫量（水稲・大豆・トマト・キャベツ・たまねぎ・みかん・りんご・茶、全国値）、国内生産量（米）、6次産業（農産物直売所・農産加工）の事業体数と年間販売金額、食料自給率（カロリーベース・米・野菜・果実）、就業者数・従業者数・純付加価値額、農家総所得・農業所得、消費者物価指数（食料）前年比などです。追加指標は2000年以降（年度表記の指標は年度、全国値を含む）を収録しています。出典・取得日2026-12-21・利用条件（PDL1.0）を明記し、確認状態：公式情報で確認。施設データはWikidata（CC0）の農場・農業協同組合・ワイナリー・道の駅1,302件です。作付面積・収穫量は農林水産省「作物統計」https://www.maff.go.jp/j/tokei/kouhyou/sakumotu/ で公表されています。'),
+    el('p', '', 'このサイトの「実データ」ページに、総務省統計局 統計ダッシュボードの公式統計61指標・16,751件を収録しています。農業産出額・土地生産性、基幹的農業従事者数・農業就業人口（男女別含む）、農家数（販売・専業・兼業・自給的）、耕地面積（田・畑別）・耕地面積比率・耕地放棄面積、作付面積（水稲・大豆・だいこん・キャベツ・レタス・ねぎ・たまねぎ・トマト・メロン、全国値）・収穫量（水稲・大豆・だいこん・キャベツ・レタス・ねぎ・たまねぎ・トマト・メロン・みかん・りんご・茶、全国値）、国内生産量（米）、6次産業（農産物直売所・農産加工）の事業体数と年間販売金額、食料自給率（カロリーベース・米・小麦・魚介類・肉類・野菜・果実）、就業者数・従業者数・純付加価値額、農家総所得・農業所得、消費者物価指数（食料）前年比などです。追加指標は2000年以降（年度表記の指標は年度、全国値を含む）を収録しています。出典・取得日2026-12-22・利用条件（PDL1.0）を明記し、確認状態：公式情報で確認。施設データはWikidata（CC0）の農場・農業協同組合・ワイナリー・道の駅1,302件です。作付面積・収穫量は農林水産省「作物統計」https://www.maff.go.jp/j/tokei/kouhyou/sakumotu/ で公表されています。'),
     sourceCards());
   root.replaceChildren(page);
 }
@@ -274,6 +282,31 @@ function renderMatching(): void {
     form.reset();
   });
   page.append(card, form);
+  root.replaceChildren(page);
+}
+
+
+const SUPPORT_LINKS = [
+  { name: '農林水産省 逆引き事典（農業編）', url: 'https://www.gyakubiki.maff.go.jp/appmaff/input/index.html?domain=maff', note: '補助金・融資・出資・税制・優良事例を、対象者・目的・品目・事業年度などの条件で検索・比較できる農林水産省の公式検索サイトです。公募時期・要件は事業ごとに異なるため、必ず各事業ページで最新情報を確認してください。' },
+  { name: '農業経営支援策 活用カタログ（農林水産省）', url: 'https://www.maff.go.jp/j/kobetu_ninaite/n_pamph/180529.html', note: '農業経営の発展に役立つ主な支援策を課題テーマ別に紹介するカタログの掲載ページです。対象者・支援方法（補助金等・出融資・税制）で探せます。掲載内容は予算年度により変わるため、募集状況は各施策の問い合わせ先で確認してください。' },
+  { name: '農業をはじめる.JP（新規就農ポータル）', url: 'https://www.be-farmer.jp/', note: '就農希望者向けに、研修・相談会・求人・自治体の支援情報などを集約したポータルサイトです。就農準備資金・経営開始資金などの支援策の情報も確認できます。要件・交付額は変更される場合があるため、申請前に公式案内で確認してください。' },
+  { name: '農業参入ポータル 支援情報（農林水産省）', url: 'https://sannyu-portal.maff.go.jp/support/', note: '国の支援策を補助金等・融資・出資・税制特例・人材・研修などのカテゴリで整理し、都道府県・市町村の支援策への案内もある農林水産省の公式ページです。' },
+];
+
+function renderSupport(): void {
+  const page = el('section', '');
+  page.append(el('h1', '', '補助・支援制度'), notice(),
+    el('p', '', '補助金・融資・税制・就農支援は、対象者・品目・地域・事業年度で要件と公募時期が異なります。このページでは金額や採択を断定せず、農林水産省などの公式検索先へ案内します。申請前に必ず各事業の公式案内と問い合わせ先で、最新の公募状況・要件を確認してください。'));
+  const grid = el('div', 'card-grid');
+  for (const item of SUPPORT_LINKS) {
+    const card = el('article', 'card');
+    const link = el('a', 'button secondary', '公式ページを開く');
+    link.href = item.url; link.target = '_blank'; link.rel = 'noopener noreferrer';
+    card.append(el('h3', '', item.name), el('p', '', item.note),
+      el('p', 'meta', '確認日：2026-12-22／確認状態：公式情報で確認（リンク先の到達を確認済み）'), link);
+    grid.append(card);
+  }
+  page.append(grid);
   root.replaceChildren(page);
 }
 
@@ -450,6 +483,7 @@ function route(): void {
   else if (hash.startsWith('#/prices')) renderPrices();
   else if (hash.startsWith('#/statistics')) renderStatistics();
   else if (hash.startsWith('#/matching')) renderMatching();
+  else if (hash.startsWith('#/support')) renderSupport();
   else if (hash.startsWith('#/sources')) renderSources();
   else if (hash.startsWith('#/about')) renderAbout();
   else if (hash.startsWith('#/data')) void renderData();
