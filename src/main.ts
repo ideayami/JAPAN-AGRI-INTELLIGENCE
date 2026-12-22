@@ -34,6 +34,12 @@ const CROPS = [
   { name: 'かぼちゃ', category: '野菜', note: '農林水産省「作物統計調査」作況調査（野菜41品目）の対象で、指定野菜に準ずる野菜です。作付面積・収穫量・出荷量が全国・主産県別に公表されます。' },
   { name: 'すいか', category: '野菜', note: '農林水産省「作物統計調査」作況調査（野菜41品目）の対象で、果実的野菜に分類されます。作付面積・収穫量・出荷量が全国・主産県別に公表されます。統計上の分類は野菜です。' },
   { name: 'えだまめ', category: '野菜', note: '農林水産省「作物統計調査」作況調査（野菜41品目）の対象で、指定野菜に準ずる野菜です。作付面積・収穫量・出荷量が全国・主産県別に公表されます。' },
+  { name: 'かぶ', category: '野菜', note: '農林水産省「作物統計調査」作況調査（野菜41品目）の対象で、指定野菜に準ずる野菜（根菜類）です。作付面積・収穫量・出荷量が全国・主産県別に公表されます。' },
+  { name: 'ごぼう', category: '野菜', note: '農林水産省「作物統計調査」作況調査（野菜41品目）の対象で、指定野菜に準ずる野菜（根菜類）です。作付面積・収穫量・出荷量が全国・主産県別に公表されます。' },
+  { name: 'こまつな', category: '野菜', note: '農林水産省「作物統計調査」作況調査（野菜41品目）の対象で、指定野菜に準ずる野菜（葉茎菜類）です。作付面積・収穫量・出荷量が全国・主産県別に公表されます。' },
+  { name: 'アスパラガス', category: '野菜', note: '農林水産省「作物統計調査」作況調査（野菜41品目）の対象で、指定野菜に準ずる野菜（葉茎菜類）です。作付面積・収穫量・出荷量が全国・主産県別に公表されます。' },
+  { name: 'にんにく', category: '野菜', note: '農林水産省「作物統計調査」作況調査（野菜41品目）の対象で、指定野菜に準ずる野菜（葉茎菜類）です。作付面積・収穫量・出荷量が全国・主産県別に公表されます。' },
+  { name: 'スイートコーン', category: '野菜', note: '農林水産省「作物統計調査」作況調査（野菜41品目）の対象で、指定野菜に準ずる野菜（果菜類）です。作付面積・収穫量・出荷量が全国・主産県別に公表されます。' },
 ];
 
 const SOURCES = [
@@ -62,6 +68,7 @@ app.innerHTML = `
         <a href="#/weather">気象情報</a>
         <a href="#/prices">農産物価格</a>
         <a href="#/statistics">農業統計</a>
+        <a href="#/plan">生産計画メモ</a>
         <a href="#/matching">マッチング</a>
         <a href="#/support">補助・支援制度</a>
         <a href="#/data">実データ</a>
@@ -105,9 +112,10 @@ function renderHome(): void {
     ['栽培カレンダー', '播種・収穫時期の考え方', '#/calendar'],
     ['気象情報', '気象庁の公式発表へ', '#/weather'],
     ['農産物価格', '価格の種類と取得元の区別', '#/prices'],
+    ['生産計画メモ', '作物・面積・時期の計画メモ（このブラウザ内・非公開）', '#/plan'],
     ['マッチング', '生産者と購入希望の登録（このブラウザ内）', '#/matching'],
     ['補助・支援制度', '補助金・融資・就農支援の公式検索先', '#/support'],
-    ['実データ', '公式統計61指標・16,751件と施設1,302件。前回公表値との比較とCSV出力', '#/data'],
+    ['実データ', '公式統計69指標・18,095件と施設1,302件。前回公表値との比較とCSV出力', '#/data'],
     ['農業統計', '収録指標の概要と公式統計への案内', '#/statistics'],
   ];
   for (const [title, text, href] of cards) {
@@ -124,7 +132,7 @@ function renderHome(): void {
 async function renderRegions(): Promise<void> {
   const page = el('section', '');
   page.append(el('h1', '', '地域別農業情報'), notice(),
-    el('p', '', '都道府県ごとの農業産出額・基幹的農業従事者数・耕地面積・販売農家数・食料自給率の最新公表値を表示します（指標ごとに最新年が異なります）。並び替えもできます。出典：総務省統計局 統計ダッシュボード（公共データ利用規約PDL1.0）／取得日：2026-12-22／確認状態：公式情報で確認。詳しい推移は「実データ」ページで確認できます。'));
+    el('p', '', '都道府県ごとの農業産出額・基幹的農業従事者数・耕地面積・販売農家数・食料自給率の最新公表値を表示します（指標ごとに最新年が異なります）。並び替えもできます。出典：総務省統計局 統計ダッシュボード（公共データ利用規約PDL1.0）／取得日：2026-12-23／確認状態：公式情報で確認。詳しい推移は「実データ」ページで確認できます。'));
   const search = el('input', 'input');
   search.placeholder = '都道府県名で検索';
   search.setAttribute('aria-label', '都道府県名で検索');
@@ -165,7 +173,7 @@ async function renderRegions(): Promise<void> {
         el('p', '', `農家数（販売農家）：${latest(pref, '農家数（販売農家）')}`),
         el('p', '', `食料自給率（カロリーベース）：${latest(pref, '食料自給率（カロリーベース）（年度）')}`),
         el('p', '', `耕地面積比率：${latest(pref, '耕地面積比率（年度）')}`),
-        el('p', 'meta', '出典：総務省統計局 統計ダッシュボード／取得日：2026-12-22／確認状態：公式情報で確認。指標ごとに最新公表年が異なります。'));
+        el('p', 'meta', '出典：総務省統計局 統計ダッシュボード／取得日：2026-12-23／確認状態：公式情報で確認。指標ごとに最新公表年が異なります。'));
       list.append(card);
     }
     if (!list.children.length) list.append(el('p', '', '該当する都道府県がありません。'));
@@ -194,7 +202,7 @@ function renderCrops(): void {
     count.textContent = `${items.length}件を表示（全${CROPS.length}件）`;
     grid.replaceChildren(...items.map((crop) => {
       const card = el('article', 'card');
-      card.append(el('h3', '', crop.name), el('p', '', `分類：${crop.category}`), el('p', '', crop.note), el('p', 'meta', '出典：農林水産省「作物統計」https://www.maff.go.jp/j/tokei/kouhyou/sakumotu/ ／農林水産省「作況調査（野菜）の概要」https://www.maff.go.jp/j/tokei/kouhyou/sakumotu/sakkyou_yasai/gaiyou/index.html ／農林水産省告示（作物統計調査の対象作物）https://www.maff.go.jp/j/kokuji_tuti/kokuji/k0000898.html ／農研機構「みどりの食料システム戦略技術カタログ」https://www.naro.go.jp/smart-nogyo/midori/catalog202409.html ／確認日：2026-12-22／確認状態：公式情報で確認'));
+      card.append(el('h3', '', crop.name), el('p', '', `分類：${crop.category}`), el('p', '', crop.note), el('p', 'meta', '出典：農林水産省「作物統計」https://www.maff.go.jp/j/tokei/kouhyou/sakumotu/ ／農林水産省「作況調査（野菜）の概要」https://www.maff.go.jp/j/tokei/kouhyou/sakumotu/sakkyou_yasai/gaiyou/index.html ／農林水産省告示（作物統計調査の対象作物）https://www.maff.go.jp/j/kokuji_tuti/kokuji/k0000898.html ／農研機構「みどりの食料システム戦略技術カタログ」https://www.naro.go.jp/smart-nogyo/midori/catalog202409.html ／確認日：2026-12-23／確認状態：公式情報で確認'));
       return card;
     }));
     if (!items.length) grid.append(el('p', '', '該当する作物がありません。'));
@@ -233,7 +241,7 @@ function renderPrices(): void {
 function renderStatistics(): void {
   const page = el('section', '');
   page.append(el('h1', '', '農業統計ダッシュボード'), notice(),
-    el('p', '', 'このサイトの「実データ」ページに、総務省統計局 統計ダッシュボードの公式統計61指標・16,751件を収録しています。農業産出額・土地生産性、基幹的農業従事者数・農業就業人口（男女別含む）、農家数（販売・専業・兼業・自給的）、耕地面積（田・畑別）・耕地面積比率・耕地放棄面積、作付面積（水稲・大豆・だいこん・キャベツ・レタス・ねぎ・たまねぎ・トマト・メロン、全国値）・収穫量（水稲・大豆・だいこん・キャベツ・レタス・ねぎ・たまねぎ・トマト・メロン・みかん・りんご・茶、全国値）、国内生産量（米）、6次産業（農産物直売所・農産加工）の事業体数と年間販売金額、食料自給率（カロリーベース・米・小麦・魚介類・肉類・野菜・果実）、就業者数・従業者数・純付加価値額、農家総所得・農業所得、消費者物価指数（食料）前年比などです。追加指標は2000年以降（年度表記の指標は年度、全国値を含む）を収録しています。出典・取得日2026-12-22・利用条件（PDL1.0）を明記し、確認状態：公式情報で確認。施設データはWikidata（CC0）の農場・農業協同組合・ワイナリー・道の駅1,302件です。作付面積・収穫量は農林水産省「作物統計」https://www.maff.go.jp/j/tokei/kouhyou/sakumotu/ で公表されています。'),
+    el('p', '', 'このサイトの「実データ」ページに、総務省統計局 統計ダッシュボードの公式統計69指標・18,095件を収録しています。農業産出額・土地生産性、基幹的農業従事者数・農業就業人口（男女別含む）、農家数（販売・専業・兼業・自給的）、耕地面積（田・畑別）・耕地面積比率・耕地放棄面積、作付面積（水稲・大豆・だいこん・キャベツ・レタス・ねぎ・たまねぎ・トマト・メロン、全国値）・収穫量（水稲・大豆・だいこん・キャベツ・レタス・ねぎ・たまねぎ・トマト・メロン・みかん・りんご・茶、全国値）、国内生産量（米）、6次産業（農産物直売所・農産加工）の事業体数と年間販売金額、食料自給率（カロリーベース・米・小麦・魚介類・肉類・野菜・果実）、就業者数・従業者数・純付加価値額、農家総所得・農業所得、消費者物価指数（食料）前年比、就業者数（農業）男女別、事業所数・従業者数（農業，林業）、県内総生産額（農業）、農家収入・農家支出などです。指標により公表年・公表地域が異なり、古い公表年の指標は最新値ではありません。追加指標は2000年以降（年度表記の指標は年度、全国値を含む）を収録しています。出典・取得日2026-12-23・利用条件（PDL1.0）を明記し、確認状態：公式情報で確認。施設データはWikidata（CC0）の農場・農業協同組合・ワイナリー・道の駅1,302件です。作付面積・収穫量は農林水産省「作物統計」https://www.maff.go.jp/j/tokei/kouhyou/sakumotu/ で公表されています。'),
     sourceCards());
   root.replaceChildren(page);
 }
@@ -285,6 +293,52 @@ function renderMatching(): void {
   root.replaceChildren(page);
 }
 
+
+interface PlanItem { crop: string; area: string; sowing: string; harvest: string; memo: string }
+function renderPlan(): void {
+  const page = el('section', '');
+  page.append(el('h1', '', '生産計画メモ'), notice(),
+    el('p', '', '作物・作付面積・播種／定植の目安時期・収穫の目安時期を記録するメモです。記録はこのブラウザ内に保存され、公開されません。農地の正確な位置や取引情報は入力しないでください。時期は地域・品種・作型・気象で変わるため、都道府県・JA等の公式栽培暦と気象庁の公式発表で確認してください。収穫量・価格・収益の予測や保証は行いません。'));
+  const key = 'japan-agri-intelligence:plans';
+  let items: PlanItem[] = [];
+  try { items = JSON.parse(localStorage.getItem(key) ?? '[]') as PlanItem[]; } catch { items = []; }
+  const card = el('div', 'card');
+  const draw = () => {
+    card.replaceChildren();
+    if (!items.length) card.append(el('p', '', '計画メモはまだありません。'));
+    for (const item of items) {
+      const row = el('div', 'row task-row');
+      const del = el('button', 'button secondary', '削除');
+      del.type = 'button';
+      del.addEventListener('click', () => {
+        if (!window.confirm(`「${item.crop}」の計画メモを削除しますか？`)) return;
+        items = items.filter((x) => x !== item);
+        localStorage.setItem(key, JSON.stringify(items));
+        draw();
+      });
+      row.append(el('span', '', `${item.crop}／面積：${item.area || '未入力'}／播種・定植：${item.sowing || '未入力'}／収穫目安：${item.harvest || '未入力'}／メモ：${item.memo || '未入力'}`), del);
+      card.append(row);
+    }
+  };
+  draw();
+  const form = el('form', 'row');
+  const crop = el('input', 'input'); crop.required = true; crop.placeholder = '作物（例：トマト）';
+  const area = el('input', 'input'); area.placeholder = '作付面積（例：10a）';
+  const sowing = el('input', 'input'); sowing.placeholder = '播種・定植の目安（例：4月下旬）';
+  const harvest = el('input', 'input'); harvest.placeholder = '収穫の目安（例：7月）';
+  const memo = el('input', 'input'); memo.placeholder = 'メモ（資材・作業など）';
+  const add = el('button', 'button secondary', '登録'); add.type = 'submit';
+  form.append(crop, area, sowing, harvest, memo, add);
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    items.push({ crop: crop.value.trim(), area: area.value.trim(), sowing: sowing.value.trim(), harvest: harvest.value.trim(), memo: memo.value.trim() });
+    localStorage.setItem(key, JSON.stringify(items));
+    draw();
+    form.reset();
+  });
+  page.append(card, form);
+  root.replaceChildren(page);
+}
 
 const SUPPORT_LINKS = [
   { name: '農林水産省 逆引き事典（農業編）', url: 'https://www.gyakubiki.maff.go.jp/appmaff/input/index.html?domain=maff', note: '補助金・融資・出資・税制・優良事例を、対象者・目的・品目・事業年度などの条件で検索・比較できる農林水産省の公式検索サイトです。公募時期・要件は事業ごとに異なるため、必ず各事業ページで最新情報を確認してください。' },
@@ -482,6 +536,7 @@ function route(): void {
   else if (hash.startsWith('#/weather')) renderWeather();
   else if (hash.startsWith('#/prices')) renderPrices();
   else if (hash.startsWith('#/statistics')) renderStatistics();
+  else if (hash.startsWith('#/plan')) renderPlan();
   else if (hash.startsWith('#/matching')) renderMatching();
   else if (hash.startsWith('#/support')) renderSupport();
   else if (hash.startsWith('#/sources')) renderSources();
